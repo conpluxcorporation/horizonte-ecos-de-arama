@@ -1,0 +1,52 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-windows:
+    name: Export Windows x86_64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+
+      - name: Prepare output directory
+        run: mkdir -p build
+
+      - name: Export with Godot 4.8
+        id: export
+        uses: firebelley/godot-export@v8.0.0
+        with:
+          godot_executable_download_url: https://downloads.tuxfamily.org/godotengine/4.8/Godot_v4.8-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://downloads.tuxfamily.org/godotengine/4.8/Godot_v4.8-stable_export_templates.tpz
+          relative_project_path: ./
+          presets_to_export: Windows Desktop
+          use_preset_export_path: true
+          archive_output: true
+          archive_root_folder: true
+          cache: true
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Horizonte-Windows-x86_64
+          path: ${{ steps.export.outputs.archive_directory }}/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: ncipollo/release-action@v1.18.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          generateReleaseNotes: true
+          artifacts: ${{ steps.export.outputs.archive_directory }}/*.zip
+          artifactErrorsFailBuild: true

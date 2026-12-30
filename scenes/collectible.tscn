@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/collectible.gd" id="1_collectible"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_notes"]
+radius = 1.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_notes"]
+size = Vector3(0.55, 0.12, 0.75)
+
+[node name="Collectible" type="Area3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_collectible")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_notes")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("BoxMesh_notes")
+
+[node name="Label3D" type="Label3D" parent="."]
+position = Vector3(0, 0.9, 0)
+text = "CADERNO"
+font_size = 22
+outline_size = 5
+billboard = 1
